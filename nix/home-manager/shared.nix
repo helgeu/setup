@@ -43,7 +43,6 @@ in
       # combinePackages links only host/packs/sdk/... into the merged root, so the SDK's
       # dnx launcher is lost. Aspire 17 AppHosts run dnx to fetch the CLI bundle (ASPIRE009).
       (writeShellScriptBin "dnx" ''exec ${combinedDotnet}/bin/dotnet dnx "$@"'')
-      aspire-cli # Aspire 17 CLI and bundle, see overlays/aspire-cli.nix
       temurin-bin-21 # JDK 21 (LTS) for dotnet-sonarscanner; Java 17 is deprecated as a scanner runtime
       # Shell tools
       delta

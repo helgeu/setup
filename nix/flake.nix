@@ -49,12 +49,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # Source only: overlays/aspire-cli.nix uses eng/nix/package.nix from this tag.
-    aspire = {
-      url = "github:microsoft/aspire/v17.0.0";
-      flake = false;
-    };
-
     # VS Code extensions from marketplace (updated daily)
     nix-vscode-extensions = {
       url = "github:nix-community/nix-vscode-extensions";
@@ -81,7 +75,6 @@
         inputs.nix-vscode-extensions.overlays.default
         (import ./overlays/bicep-protoc.nix)
         (import ./overlays/dotnet-sdk-11.nix inputs.nixpkgs-master)
-        (import ./overlays/aspire-cli.nix inputs.aspire)
       ];
 
       # Shared home-manager config for all platforms

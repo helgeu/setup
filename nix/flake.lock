@@ -1,22 +1,5 @@
 {
   "nodes": {
-    "aspire": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1794959893,
-        "narHash": "sha256-+/0vihQNa4X543yFPmi9AIiKWVAcxc3LvEw1QTx8ejo=",
-        "owner": "microsoft",
-        "repo": "aspire",
-        "rev": "2d325b13709752ba6d9a943635c5e2940a2530c0",
-        "type": "github"
-      },
-      "original": {
-        "owner": "microsoft",
-        "ref": "v17.0.0",
-        "repo": "aspire",
-        "type": "github"
-      }
-    },
     "beads": {
       "inputs": {
         "nixpkgs": [
@@ -311,7 +294,6 @@
     },
     "root": {
       "inputs": {
-        "aspire": "aspire",
         "beads": "beads",
         "claude-code": "claude-code",
         "home-manager": "home-manager",
