@@ -1,7 +1,31 @@
-{ ... }: {
+{ pkgs, ... }:
+let
+  # Brave External Extensions (triggers installation prompt on browser start).
+  # Installed in the all-users dir: macOS TCC blocks the per-user dir
+  # (~/Library/Application Support/BraveSoftware/Brave-Browser) for every process.
+  braveExternalExtensionsDir = "/Library/Application Support/BraveSoftware/Brave-Browser/External Extensions";
+  braveExternalExtensions = {
+    dbepggeogbaibhgnhhndojpepiihcmeb = "Vimium";
+    pejdijmoenmkgeppbflobdenhhabjlaj = "iCloud Passwords";
+  };
+  braveExternalExtensionJson = pkgs.writeText "brave-external-extension.json" (
+    builtins.toJSON {
+      external_update_url = "https://clients2.google.com/service/update2/crx";
+    }
+  );
+in
+{
   imports = [
     ./base.nix
   ];
+
+  system.activationScripts.postActivation.text = ''
+    echo "setting up Brave external extensions..."
+    mkdir -p "${braveExternalExtensionsDir}"
+    ${pkgs.lib.concatMapStringsSep "\n" (id: ''
+      install -m 644 ${braveExternalExtensionJson} "${braveExternalExtensionsDir}/${id}.json"
+    '') (builtins.attrNames braveExternalExtensions)}
+  '';
 
   # Used for backwards compatibility
   system.stateVersion = 5;
@@ -50,7 +74,7 @@
         AutofillCreditCardEnabled = false;
         # Note: ExtensionSettings doesn't work here - Brave reads enterprise policies
         # from /Library/Managed Preferences/, not user defaults. Extensions are managed
-        # via External Extensions JSON files in home-manager/macos-shared.nix instead.
+        # via External Extensions JSON files (system.activationScripts above) instead.
       };
     };
     NSGlobalDomain = {
