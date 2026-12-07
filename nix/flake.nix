@@ -5,10 +5,6 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
 
-    # Pinned master, only for packages that unstable does not ship yet
-    # (see overlays/dotnet-sdk-11.nix). Remove when no overlay uses it.
-    nixpkgs-master.url = "github:NixOS/nixpkgs/master";
-
     nix-darwin = {
       url = "github:LnL7/nix-darwin/master";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -73,8 +69,10 @@
 
       overlays = [
         inputs.nix-vscode-extensions.overlays.default
+        inputs.beads.overlays.default
+        (import ./overlays/beads-go-toolchain.nix)
         (import ./overlays/bicep-protoc.nix)
-        (import ./overlays/dotnet-sdk-11.nix inputs.nixpkgs-master)
+        (import ./overlays/rider.nix)
       ];
 
       # Shared home-manager config for all platforms
@@ -85,7 +83,6 @@
         home-manager.backupFileExtension = "backup";
         home-manager.extraSpecialArgs = {
           claude-code = inputs.claude-code;
-          beads = inputs.beads;
         };
         home-manager.users.${user} = { ... }: {
           imports = [

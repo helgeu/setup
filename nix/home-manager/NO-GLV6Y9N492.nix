@@ -10,7 +10,7 @@
   home.stateVersion = "25.11";
 
   # JetBrains Rider (macOS GUI IDE; not replicated to WSL machines)
-  home.packages = [ pkgs.jetbrains.rider ];
+  home.packages = [ pkgs.rider ];
 
   # Work-mac-only: authenticate VS Code against GitHub Enterprise (GHE.com),
   # not github.com. Merges into the shared userSettings from ../vscode.nix.

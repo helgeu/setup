@@ -1,7 +1,6 @@
 {
   pkgs,
   lib,
-  beads,
   ...
 }:
 let
@@ -12,7 +11,7 @@ let
       sdk_8_0
       sdk_9_0
       sdk_10_0
-      sdk_11_0_ga # GA 11.0.100 from nixpkgs master, see overlays/dotnet-sdk-11.nix
+      sdk_11_0
       runtime_8_0
     ];
 in
@@ -62,7 +61,7 @@ in
       gitleaks
       shellcheck
       trivy # Pre-push security scan in repos (bosetting-backend); native nixpkgs, not Homebrew
-      beads.packages.${pkgs.stdenv.hostPlatform.system}.default # Yegge's beads (bd) - issue tracker for AI agents, latest from upstream flake
+      beads # Yegge's beads (bd) - issue tracker for AI agents, latest from upstream flake overlay
 
       # Git
       git-credential-manager
