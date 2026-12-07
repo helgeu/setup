@@ -10,7 +10,7 @@
   nixpkgs.hostPlatform = "aarch64-darwin";
 
   # Shared system packages
-  environment.systemPackages = [];
+  environment.systemPackages = [ ];
 
   # Shared macOS defaults
   system.defaults = {
@@ -76,10 +76,13 @@
       "mas"
     ];
     casks = [
-      "alt-tab"  # Official Developer-ID build; nixpkgs build is ad-hoc signed and loops TCC Screen Recording prompts
+      "alt-tab" # Official Developer-ID build; nixpkgs build is ad-hoc signed and loops TCC Screen Recording prompts
       # Sparkle self-updater is disabled (see CustomUserPreferences above), so
       # greedy is required for the switch to upgrade it.
-      { name = "brave-browser"; greedy = true; }
+      {
+        name = "brave-browser";
+        greedy = true;
+      }
       "ghostty"
     ];
     masApps = {
