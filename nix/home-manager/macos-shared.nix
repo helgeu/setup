@@ -9,7 +9,7 @@ let
 
   # Brave Shields custom filters — SourcePoint consent-wall bypass.
   # These are the walls (sp_message iframe + sp_veil overlay + scroll-lock) used by
-  # Schibsted's Norwegian/Swedish news sites. Managed declaratively here; do NOT edit
+  # Schibsted's and Amedia's Norwegian/Swedish news sites. Managed declaratively here; do NOT edit
   # them in Brave's UI (this list overwrites brave.ad_block.custom_filters on switch).
   #
   # - Generic cosmetic hide catches the wall on any site/subdomain variant.
@@ -41,6 +41,11 @@ let
     ''
       ! Managed by nix (home-manager) — edit in macos-shared.nix, NOT in Brave's UI.
       ! SourcePoint consent-wall bypass. Domains: github.com/mmsge/schibsted-blokk
+      !
+      ! Amedia (Nettavisen, ba.no, rb.no, an.no, ...) serves Sourcepoint first-party
+      ! from sp.api.no. Its html.sp-message-open class locks body scroll even when
+      ! the popup is hidden, so block the CMP itself on every Amedia domain.
+      ||sp.api.no^
       !
       ! Generic hide — catches the wall on any site/subdomain variant
       ##.sp_veil
