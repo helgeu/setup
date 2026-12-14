@@ -35,6 +35,7 @@ in
         azure-cli-extensions.azure-devops
         azure-cli-extensions.resource-graph
         azure-cli-extensions.application-insights
+        azure-cli-extensions.log-analytics
       ])
 
       # .NET development

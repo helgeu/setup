@@ -17,6 +17,7 @@ Single source of truth for LSP server configs — shared by nvf and Claude Code.
 - **Brave Browser**: Installed via Homebrew (not Nix) for iCloud Passwords compatibility
 - **Ghostty**: Installed via Homebrew (not Nix) - nixpkgs only supports Linux
 - **AltTab**: Installed via Homebrew cask `alt-tab` (not Nix). The nixpkgs `alt-tab-macos` is ad-hoc signed, which fails macOS TCC's stored Developer-ID code requirement for Screen Recording, causing an endless permission prompt loop.
+- **Azure CLI extensions**: Declare them in `azure-cli.withExtensions [ azure-cli-extensions.<name> ]` in `home-manager/shared.nix`. The nix `az` cannot install extensions at runtime: the extension dir is in the read-only store and its python has no pip. A missing extension fails with `Pip failed with status code 1`. Do not use `az extension add` or dynamic install.
 - **macOS-only packages**: `xcodegen`, `iterm2`, `ghostty`
 - **Config paths**: macOS uses `Library/Application Support/`, Linux uses `.config/`
 
