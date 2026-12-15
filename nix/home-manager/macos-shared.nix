@@ -101,6 +101,9 @@ in
              '.brave.ad_block.custom_filters = $cf' "$braveLocalState" > "$tmp" \
         && chmod 600 "$tmp" \
         && mv "$tmp" "$braveLocalState"; then
+        # Brave loads the compiled engine from this cache at startup and does not
+        # rebuild it when Local State changes outside Brave, so drop it.
+        rm -rf "$(dirname "$braveLocalState")/Default/adblock_cache" 2>/dev/null || true
         echo "brave: applied custom filters"
       else
         [ -n "''${tmp:-}" ] && rm -f "$tmp" 2>/dev/null || true
