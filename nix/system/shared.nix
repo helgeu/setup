@@ -3,7 +3,10 @@ let
   # Brave External Extensions (triggers installation prompt on browser start).
   # Installed in the all-users dir: macOS TCC blocks the per-user dir
   # (~/Library/Application Support/BraveSoftware/Brave-Browser) for every process.
-  braveExternalExtensionsDir = "/Library/Application Support/BraveSoftware/Brave-Browser/External Extensions";
+  # Brave keeps Chromium's Google-branded all-users path; it never reads a
+  # BraveSoftware dir under /Library (https://github.com/brave/brave-browser/issues/1710).
+  braveExternalExtensionsDir = "/Library/Application Support/Google/Chrome/External Extensions";
+  braveStaleExternalExtensionsDir = "/Library/Application Support/BraveSoftware/Brave-Browser/External Extensions";
   braveExternalExtensions = {
     dbepggeogbaibhgnhhndojpepiihcmeb = "Vimium";
     pejdijmoenmkgeppbflobdenhhabjlaj = "iCloud Passwords";
@@ -21,6 +24,8 @@ in
 
   system.activationScripts.postActivation.text = ''
     echo "setting up Brave external extensions..."
+    rm -rf "${braveStaleExternalExtensionsDir}"
+    rmdir -p "$(dirname "${braveStaleExternalExtensionsDir}")" 2>/dev/null || true
     mkdir -p "${braveExternalExtensionsDir}"
     ${pkgs.lib.concatMapStringsSep "\n" (id: ''
       install -m 644 ${braveExternalExtensionJson} "${braveExternalExtensionsDir}/${id}.json"
