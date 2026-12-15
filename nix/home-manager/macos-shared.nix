@@ -74,12 +74,14 @@ in
   # the file at runtime, so we only apply the change when Brave is NOT running —
   # otherwise Brave overwrites it on its next flush/exit.
   #
-  # This is best-effort: macOS now gates the whole BraveSoftware app-data folder
-  # behind TCC, so reads/writes fail with EPERM ("Operation not permitted") unless
-  # the process running the switch has Full Disk Access. A denial must SKIP with a
-  # warning, never abort the switch (activation runs under `set -e`). To actually
-  # apply filters, grant Full Disk Access to the terminal running switch and quit
-  # Brave first.
+  # This is best-effort: macOS 27 "App Data" protection (kTCCServiceSystemPolicyAppDataDetailed)
+  # locks ~/Library/Application Support/BraveSoftware/Brave-Browser to Brave's own team ID.
+  # It never prompts; reads/writes just fail with EPERM ("Operation not permitted").
+  # TCC attributes the access to the terminal app (e.g. Ghostty), so enable that app's
+  # "Brave Browser" toggle in System Settings > Privacy & Security > Files & Folders.
+  # There is no MDM/PPPC key for this service, so it cannot be granted declaratively.
+  # A denial must SKIP with a warning, never abort the switch (activation runs under
+  # `set -e`). Quit Brave first, or Brave overwrites the change on exit.
   home.activation.braveCustomFilters = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     braveLocalState="$HOME/Library/Application Support/BraveSoftware/Brave-Browser/Local State"
     if [ ! -f "$braveLocalState" ]; then
@@ -88,7 +90,8 @@ in
       echo "WARNING: brave is RUNNING — custom filters were NOT applied." >&2
       echo "         Quit Brave completely, then re-run switch to apply them." >&2
     elif ! current="$(${pkgs.jq}/bin/jq -r '.brave.ad_block.custom_filters // ""' "$braveLocalState" 2>/dev/null)"; then
-      echo "brave: cannot read Local State (macOS Full Disk Access / TCC); skipping custom filters" >&2
+      echo "WARNING: brave: cannot read Local State (macOS 27 App Data protection); custom filters NOT applied." >&2
+      echo "         Enable your terminal's 'Brave Browser' toggle in Privacy & Security > Files & Folders." >&2
     else
       desired="$(${pkgs.jq}/bin/jq -rn --rawfile cf ${braveCustomFilters} '$cf')"
       if [ "$desired" = "$current" ]; then
@@ -101,7 +104,8 @@ in
         echo "brave: applied custom filters"
       else
         [ -n "''${tmp:-}" ] && rm -f "$tmp" 2>/dev/null || true
-        echo "brave: cannot write Local State (macOS Full Disk Access / TCC); skipping custom filters" >&2
+        echo "WARNING: brave: cannot write Local State (macOS 27 App Data protection); custom filters NOT applied." >&2
+        echo "         Enable your terminal's 'Brave Browser' toggle in Privacy & Security > Files & Folders." >&2
       fi
     fi
   '';

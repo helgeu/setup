@@ -149,3 +149,9 @@ sudo nixos-rebuild switch --flake ~/git/github/setup/nix#wsl-work
 
 ### Brave Browser
 Installed via Homebrew (not Nix) to preserve Apple code signature for iCloud Passwords. Extensions managed via enterprise policies.
+
+Shields custom filters are written to Brave's `Local State` on switch. macOS 27 locks
+`~/Library/Application Support/BraveSoftware/Brave-Browser` to Brave itself and never
+prompts. One-time setup: in System Settings > Privacy & Security > Files & Folders, enable
+the **Brave Browser** toggle for the terminal that runs `switch.sh` (Ghostty). Quit Brave
+before the switch.
