@@ -154,4 +154,9 @@ Shields custom filters are written to Brave's `Local State` on switch. macOS 27 
 `~/Library/Application Support/BraveSoftware/Brave-Browser` to Brave itself and never
 prompts. One-time setup: in System Settings > Privacy & Security > Files & Folders, enable
 the **Brave Browser** toggle for the terminal that runs `switch.sh` (Ghostty). Quit Brave
-before the switch.
+before the switch. The switch also clears Brave's compiled filter cache
+(`Default/adblock_cache`), because Brave does not rebuild it when `Local State` changes.
+
+External extensions (Vimium, iCloud Passwords) are installed from
+`/Library/Application Support/Google/Chrome/External Extensions`. Brave reads this
+Google path, not a BraveSoftware path. Approve each one once in `brave://extensions`.

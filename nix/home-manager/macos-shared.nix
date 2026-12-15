@@ -94,6 +94,13 @@ in
       echo "         Enable your terminal's 'Brave Browser' toggle in Privacy & Security > Files & Folders." >&2
     else
       desired="$(${pkgs.jq}/bin/jq -rn --rawfile cf ${braveCustomFilters} '$cf')"
+      # Brave loads the compiled engine from adblock_cache at startup and does not
+      # rebuild it when Local State changes outside Brave. Always drop it so a stale
+      # engine from an earlier switch can never survive.
+      rm -rf "$(dirname "$braveLocalState")/Default/adblock_cache" 2>/dev/null || true
+      # Old home-manager links into the nix store break after GC, and Brave then
+      # uninstalls the extension. Extensions now live in /Library (system/shared.nix).
+      find "$(dirname "$braveLocalState")/External Extensions" -type l ! -exec test -e {} \; -delete 2>/dev/null || true
       if [ "$desired" = "$current" ]; then
         echo "brave: custom filters already up to date"
       elif tmp="$(mktemp "$(dirname "$braveLocalState")/.LocalState.XXXXXX" 2>/dev/null)" \
@@ -101,9 +108,6 @@ in
              '.brave.ad_block.custom_filters = $cf' "$braveLocalState" > "$tmp" \
         && chmod 600 "$tmp" \
         && mv "$tmp" "$braveLocalState"; then
-        # Brave loads the compiled engine from this cache at startup and does not
-        # rebuild it when Local State changes outside Brave, so drop it.
-        rm -rf "$(dirname "$braveLocalState")/Default/adblock_cache" 2>/dev/null || true
         echo "brave: applied custom filters"
       else
         [ -n "''${tmp:-}" ] && rm -f "$tmp" 2>/dev/null || true
