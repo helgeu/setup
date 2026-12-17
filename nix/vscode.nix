@@ -32,7 +32,17 @@ in
         "editor.fontLigatures" = true;
         "update.mode" = "none"; # Nix manages VS Code updates
         "chat.agent.enabled" = true;
-        "fsharp.editor.inlayHints.enabled" = "off";
+        # Ionide: disable all inline type/parameter/pipeline hints and lenses
+        "FSharp.inlayHints.enabled" = false;
+        "FSharp.inlayHints.typeAnnotations" = false;
+        "FSharp.inlayHints.parameterNames" = false;
+        "FSharp.pipelineHints.enabled" = false;
+        "FSharp.lineLens.enabled" = "never";
+        "FSharp.codeLenses.signature.enabled" = false;
+        "FSharp.codeLenses.references.enabled" = false;
+        "[fsharp]" = {
+          "editor.inlayHints.enabled" = "off";
+        };
         "chat.agent.maxRequests" = 250;
         "chat.tools.terminal.autoApprove" = {
           "/^dotnet test$/" = {
