@@ -21,7 +21,7 @@ git config commit.gpgsign false
 
 git commit -q --allow-empty -m "fix(auth): handle expired tokens
 
-Expired tokens crashed the login flow. The endpoint now returns 401."
+Users lost their session when a token expired. A silent refresh keeps them signed in."
 good="$(git rev-parse HEAD)"
 git commit -q --allow-empty -m "Fixed stuff."
 bad="$(git rev-parse HEAD)"
