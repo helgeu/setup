@@ -3,8 +3,9 @@ set -euo pipefail
 
 # test-vale-commit-exit.sh - Test the exit code of vale-commit.
 #
-# A temp git repo gets one good and one bad commit. vale-commit must exit 0
-# for the good commit and non-zero for the bad one.
+# A temp git repo gets a good commit, a warning-only commit and an error
+# commit. vale-commit must exit 0 for the good one and 1 for the others.
+# Run it next to test-commit-rules.sh; VALE_COMMIT_BIN picks another script.
 #
 # Usage: nix/vale/tests/test-vale-commit-exit.sh
 # Exit code: 1 when an assertion fails, else 0.
@@ -23,6 +24,10 @@ git commit -q --allow-empty -m "fix(auth): handle expired tokens
 
 Users lost their session when a token expired. A silent refresh keeps them signed in."
 good="$(git rev-parse HEAD)"
+git commit -q --allow-empty -m "fix(auth): refresh tokens in auth.ts
+
+Users lost their session when a token expired. A silent refresh keeps them signed in."
+warn="$(git rev-parse HEAD)"
 git commit -q --allow-empty -m "Fixed stuff."
 bad="$(git rev-parse HEAD)"
 
@@ -37,5 +42,6 @@ expect() {
   fi
 }
 expect zero "$good"
+expect nonzero "$warn"
 expect nonzero "$bad"
 exit "$FAIL"

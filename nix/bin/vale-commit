@@ -43,11 +43,13 @@ SKIPPED=0
 # Vale exits 1 only on an error-level alert, so warnings and suggestions
 # exit 0. A second run at warning level sets STATUS=1. Vale exits 2 when it fails to run.
 lint() {
-  local label="$1" msg out strict rc=0
+  local label="$1" msg out rc=0
   msg="$(cat)"
   out="$(vale --config="$CONFIG" --path=COMMIT_EDITMSG --output=line <<< "$msg" 2>&1)" || rc=$?
   [ "$rc" -le 1 ] || die "vale failed on $label: $out"
-  strict="$(vale --config="$CONFIG" --path=COMMIT_EDITMSG --output=line --minAlertLevel=warning <<< "$msg" 2>&1)" || true
+  local strict src=0
+  strict="$(vale --config="$CONFIG" --path=COMMIT_EDITMSG --output=line --minAlertLevel=warning <<< "$msg" 2>&1)" || src=$?
+  [ "$src" -le 1 ] || die "vale failed on $label: $strict"
   [ -z "$strict" ] || STATUS=1
   CHECKED=$((CHECKED + 1))
   [ -n "$out" ] || return 0
