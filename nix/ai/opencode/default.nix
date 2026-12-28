@@ -40,6 +40,14 @@
   home.file.".config/opencode/plugins/smart-punctuation/tui.ts".source =
     ./plugins/smart-punctuation.ts;
 
+  # Local TUI plugin: project status in the sidebar (agents, owner tasks, PRs,
+  # next beads). Only the runtime files are linked; tests and fixtures stay in
+  # the repo. See ./plugins/project-status/README.md.
+  home.file.".config/opencode/plugins/project-status/tui.tsx".source =
+    ./plugins/project-status/tui.tsx;
+  home.file.".config/opencode/plugins/project-status/status.ts".source =
+    ./plugins/project-status/status.ts;
+
   # Headless PR-review agent (scoped permissions). Used by the `pr-review`
   # script together with the ~/.claude/skills/pr-review skill.
   home.file.".config/opencode/agent/pr-review.md".source = ./agents/pr-review.md;

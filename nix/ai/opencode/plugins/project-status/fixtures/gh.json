@@ -1,0 +1,4 @@
+[{"number":12,"title":"feat: panel","statusCheckRollup":[{"status":"COMPLETED","conclusion":"SUCCESS"}]},
+ {"number":13,"title":"fix: crash","statusCheckRollup":[{"status":"COMPLETED","conclusion":"FAILURE"}]},
+ {"number":14,"title":"wip","statusCheckRollup":[{"status":"IN_PROGRESS","conclusion":""}]},
+ {"number":15,"title":"docs","statusCheckRollup":[]}]
