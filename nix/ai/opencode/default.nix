@@ -1,6 +1,22 @@
 {
+  pkgs,
   ...
 }:
+let
+  # i-have-adhd (MIT, github:ayghri/i-have-adhd @ 658a9d0). The upstream plugin
+  # finds SKILL.md at ../../skills/i-have-adhd/SKILL.md and the command at
+  # ../command/i-have-adhd.md, both relative to its real path. Home-manager
+  # links each file to its own store path, so build one real directory with
+  # copies. SKILL.md comes from the adapted Claude copy (single source).
+  iHaveAdhd = pkgs.runCommand "i-have-adhd-plugin" { } ''
+    mkdir -p $out/.opencode/plugins $out/.opencode/command $out/skills/i-have-adhd
+    cp ${./plugins/i-have-adhd/index.js} $out/index.js
+    cp ${./plugins/i-have-adhd/i-have-adhd.mjs} $out/.opencode/plugins/i-have-adhd.mjs
+    cp ${./plugins/i-have-adhd/command.md} $out/.opencode/command/i-have-adhd.md
+    cp ${./plugins/i-have-adhd/LICENSE} $out/LICENSE
+    cp ${../claude/skills/i-have-adhd/SKILL.md} $out/skills/i-have-adhd/SKILL.md
+  '';
+in
 {
   programs.rtk.opencode.enable = true;
 
@@ -45,6 +61,12 @@
   # and Bun resolves imports from the real (store) path. Tests and fixtures stay
   # in the repo. See ./plugins/project-status/README.md.
   home.file.".config/opencode/plugins/project-status".source = ./plugins/project-status/runtime;
+
+  # Local server plugin: i-have-adhd reply style (registers skill, /i-have-adhd
+  # command, and the always-on system-prompt hook). Loaded from the directory's
+  # index.js. The flag file below turns the always-on hook on.
+  home.file.".config/opencode/plugins/i-have-adhd".source = iHaveAdhd;
+  home.file.".config/opencode/.i-have-adhd-always".text = "";
 
   # Headless PR-review agent (scoped permissions). Used by the `pr-review`
   # script together with the ~/.claude/skills/pr-review skill.
