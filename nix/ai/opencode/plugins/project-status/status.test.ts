@@ -1,7 +1,7 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
-import { buildSections, busyChildren, header, isBusyStatus, parseBeads, parseJson, parsePrs, truncate } from "./status.ts"
+import { buildSections, header, parseBeads, parseJson, parsePrs, runningAgents, truncate } from "./runtime/status.ts"
 
 const fixture = (name: string) => parseJson(readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8"))
 
@@ -26,14 +26,10 @@ test("parsePrs marks check state", () => {
   ])
 })
 
-test("busyChildren keeps busy children only", () => {
-  const sessions = [
-    { id: "a", parentID: "root", title: "explore" },
-    { id: "b", parentID: "root", title: "idle one" },
-    { id: "c", parentID: "other", title: "other" },
-  ]
-  assert.deepEqual(busyChildren(sessions, "root", (id) => id === "a" || id === "c"), ["explore"])
-  assert.ok(isBusyStatus({ type: "busy" }) && isBusyStatus("busy") && !isBusyStatus({ type: "idle" }))
+test("runningAgents keeps running family members except the session itself", () => {
+  const status = (id: string) => (id === "a" || id === "root" ? "running" : "idle")
+  const title = (id: string) => (id === "a" ? "explore" : undefined)
+  assert.deepEqual(runningAgents(["root", "a", "b"], "root", status, title), ["explore"])
 })
 
 test("buildSections hides empty sections and truncates", () => {

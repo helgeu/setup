@@ -47,25 +47,21 @@ const MARK: Record<CheckState, string> = { pass: "✓", fail: "✗", pending: "�
 export function parsePrs(json: unknown): string[] {
   return asArray(json)
     .filter((p) => typeof p.number === "number" && typeof p.title === "string")
-    .map((p) => ({ n: p.number as number, title: p.title as string, mark: MARK[checkState(p.statusCheckRollup)] }))
-    .map((p) => ({ ...p, line: `#${p.n} ${p.title}`, mark: p.mark }))
-    .map((p) => (p.mark ? `${p.line} ${p.mark}` : p.line))
+    .map((p) => {
+      const line = `#${p.number} ${p.title}`
+      const mark = MARK[checkState(p.statusCheckRollup)]
+      return mark ? `${line} ${mark}` : line
+    })
 }
 
-type Session = { id: string; parentID?: string; title?: string }
-
-export function busyChildren(
-  sessions: readonly Session[],
-  parentID: string,
-  isBusy: (id: string) => boolean,
+// The host marks a busy session with the string "running" (SessionStatus).
+export function runningAgents(
+  family: readonly string[],
+  sessionID: string,
+  status: (id: string) => unknown,
+  title: (id: string) => string | undefined,
 ): string[] {
-  return sessions.filter((s) => s.parentID === parentID && isBusy(s.id)).map((s) => s.title || s.id)
-}
-
-export function isBusyStatus(status: unknown): boolean {
-  if (typeof status === "string") return status === "busy" || status === "running"
-  if (typeof status === "object" && status !== null) return isBusyStatus((status as Json).type)
-  return false
+  return family.filter((id) => id !== sessionID && status(id) === "running").map((id) => title(id) || id)
 }
 
 export function formatItem(item: Item, width: number): string {

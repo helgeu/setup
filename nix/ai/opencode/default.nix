@@ -41,12 +41,10 @@
     ./plugins/smart-punctuation.ts;
 
   # Local TUI plugin: project status in the sidebar (agents, owner tasks, PRs,
-  # next beads). Only the runtime files are linked; tests and fixtures stay in
-  # the repo. See ./plugins/project-status/README.md.
-  home.file.".config/opencode/plugins/project-status/tui.tsx".source =
-    ./plugins/project-status/tui.tsx;
-  home.file.".config/opencode/plugins/project-status/status.ts".source =
-    ./plugins/project-status/status.ts;
+  # next beads). Link the whole runtime/ directory: tui.tsx imports ./status.ts,
+  # and Bun resolves imports from the real (store) path. Tests and fixtures stay
+  # in the repo. See ./plugins/project-status/README.md.
+  home.file.".config/opencode/plugins/project-status".source = ./plugins/project-status/runtime;
 
   # Headless PR-review agent (scoped permissions). Used by the `pr-review`
   # script together with the ~/.claude/skills/pr-review skill.

@@ -10,14 +10,14 @@ Header: `Status · HH:MM`. Each section is hidden when empty:
 4. PRs: `gh pr list --json number,title,statusCheckRollup` with ✓ / ✗ / …
 5. Next: first 3 of `bd ready --json`.
 
-The plugin refreshes every 45 s and when the session changes. It runs `bd` and `gh` in the project
+The plugin refreshes every 60 s (one refresh at a time) and when the session changes. The agent list is reactive and does not wait for the poll. It runs `bd` and `gh` in the project
 directory with a 5 s timeout. If a tool is missing, fails, or the directory has no `.beads`, the
 section is skipped silently.
 
 ## Files
 
-- `tui.tsx`: slot and process calls (thin shell).
-- `status.ts`: pure parsing and formatting functions.
+- `runtime/tui.tsx`: slot and process calls (thin shell).
+- `runtime/status.ts`: pure parsing and formatting functions.
 - `status.test.ts`, `fixtures/`: tests with sample `bd` and `gh` JSON.
 
 ## Test
@@ -26,5 +26,12 @@ section is skipped silently.
 
 ## Loading
 
-`ai/opencode/default.nix` links `tui.tsx` and `status.ts` to
+`ai/opencode/default.nix` links the `runtime/` directory to
 `~/.config/opencode/plugins/project-status/`. OpenCode discovers it there. No `cli.json` entry is needed.
+
+## Limits
+
+- `bd` and `gh` run through the PATH that OpenCode starts with. If PATH is minimal, the sections stay
+  empty. The plugin logs the first failure once per session with `console.warn`.
+- `solid-js` comes from the OpenCode host (runtime plugin support). Do not add a second copy to
+  `package.json`: two copies would break reactivity.
