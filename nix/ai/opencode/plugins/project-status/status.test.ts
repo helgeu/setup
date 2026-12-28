@@ -1,7 +1,7 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
-import { buildSections, header, parseBeads, parseJson, parsePrs, runningAgents, truncate } from "./runtime/status.ts"
+import { buildSections, header, parseBeads, parseJson, parsePrs, isBusy, runningAgents, truncate } from "./runtime/status.ts"
 
 const fixture = (name: string) => parseJson(readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8"))
 
@@ -27,7 +27,7 @@ test("parsePrs marks check state", () => {
 })
 
 test("runningAgents keeps running family members except the session itself", () => {
-  const status = (id: string) => (id === "a" || id === "root" ? "running" : "idle")
+  const status = (id: string) => (id === "a" || id === "root" ? { type: "busy" } : { type: "idle" })
   const title = (id: string) => (id === "a" ? "explore" : undefined)
   assert.deepEqual(runningAgents(["root", "a", "b"], "root", status, title), ["explore"])
 })
@@ -42,4 +42,9 @@ test("buildSections hides empty sections and truncates", () => {
   assert.equal(sections[1].lines.length, 3)
   assert.equal(truncate("abcdef", 4), "abc…")
   assert.equal(header(new Date(2026, 0, 1, 9, 5)), "Status · 09:05")
+})
+
+test("isBusy accepts known busy shapes only", () => {
+  for (const s of ["running", "busy", { type: "busy" }, { type: "running" }, { type: "retry" }]) assert.ok(isBusy(s))
+  for (const s of ["idle", { type: "idle" }, undefined, null, 3]) assert.ok(!isBusy(s))
 })

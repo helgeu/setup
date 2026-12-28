@@ -7,6 +7,7 @@ import {
   buildSections,
   header,
   parseBeads,
+  type Item,
   parseJson,
   parsePrs,
   runningAgents,
@@ -15,6 +16,7 @@ import {
 const REFRESH_MS = 60_000
 const TIMEOUT_MS = 5_000
 const WIDTH = 34
+const EMPTY = { waiting: [] as Item[], inProgress: [] as Item[], next: [] as Item[], prs: [] as string[] }
 
 function run(cmd: string, args: string[], cwd: string, onError: (message: string) => void): Promise<unknown> {
   return new Promise((resolve) => {
@@ -31,6 +33,7 @@ function Status(props: { sessionID: string }) {
   let running = false
   let disposed = false
   let logged = false
+  let shapeLogged = false
 
   const logOnce = (message: string) => {
     if (logged) return
@@ -42,14 +45,21 @@ function Status(props: { sessionID: string }) {
     runningAgents(
       context.data.session.family(props.sessionID),
       props.sessionID,
-      (id) => context.data.session.status(id),
+      (id) => {
+        const status = context.data.session.status(id)
+        if (!shapeLogged) {
+          shapeLogged = true
+          console.warn("[project-status] status shape", JSON.stringify(status))
+        }
+        return status
+      },
       (id) => context.data.session.get(id)?.title,
     ),
   )
 
   const external = async () => {
     const dir = context.location?.directory ?? context.data.location.default()?.directory
-    if (!dir) return { waiting: [], inProgress: [], next: [], prs: [] }
+    if (!dir) return EMPTY
     const hasBeads = existsSync(join(dir, ".beads"))
     const bd = (args: string[]) => (hasBeads ? run("bd", args, dir, logOnce) : undefined)
     const [waiting, inProgress, next, prs] = await Promise.all([
@@ -61,12 +71,7 @@ function Status(props: { sessionID: string }) {
     return { waiting: parseBeads(waiting), inProgress: parseBeads(inProgress), next: parseBeads(next, 3), prs: parsePrs(prs) }
   }
 
-  const [data, setData] = createSignal<Awaited<ReturnType<typeof external>>>({
-    waiting: [],
-    inProgress: [],
-    next: [],
-    prs: [],
-  })
+  const [data, setData] = createSignal<typeof EMPTY>(EMPTY)
 
   const refresh = async () => {
     if (running) return

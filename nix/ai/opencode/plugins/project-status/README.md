@@ -33,5 +33,5 @@ section is skipped silently.
 
 - `bd` and `gh` run through the PATH that OpenCode starts with. If PATH is minimal, the sections stay
   empty. The plugin logs the first failure once per session with `console.warn`.
-- `solid-js` comes from the OpenCode host (runtime plugin support). Do not add a second copy to
+- `solid-js` is expected from the OpenCode host (runtime plugin support; not yet verified in a live TUI). Do not add a second copy to
   `package.json`: two copies would break reactivity.

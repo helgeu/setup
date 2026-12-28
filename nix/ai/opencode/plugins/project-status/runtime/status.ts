@@ -54,14 +54,20 @@ export function parsePrs(json: unknown): string[] {
     })
 }
 
-// The host marks a busy session with the string "running" (SessionStatus).
+export function isBusy(status: unknown): boolean {
+  if (status === "running" || status === "busy") return true
+  if (typeof status !== "object" || status === null) return false
+  const type = (status as Json).type
+  return type === "busy" || type === "running" || type === "retry"
+}
+
 export function runningAgents(
   family: readonly string[],
   sessionID: string,
   status: (id: string) => unknown,
   title: (id: string) => string | undefined,
 ): string[] {
-  return family.filter((id) => id !== sessionID && status(id) === "running").map((id) => title(id) || id)
+  return family.filter((id) => id !== sessionID && isBusy(status(id))).map((id) => title(id) || id)
 }
 
 export function formatItem(item: Item, width: number): string {
