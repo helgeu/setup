@@ -19,7 +19,9 @@ set -euo pipefail
 #   vale-commit origin/main..HEAD     # check every commit in a range
 #   vale-commit - < message.txt       # check a message from stdin
 #
-# Exit code: 1 when at least one message has an error-level alert, else 0.
+# Exit code: 1 when at least one message has a warning or error alert, else 0.
+# Suggestions print but do not fail.
+# 2 when vale fails to run.
 
 CONFIG="${VALE_COMMIT_CONFIG:-$HOME/.config/vale/vale-commit.ini}"
 
@@ -38,12 +40,15 @@ FLAGGED=0
 SKIPPED=0
 
 # lint LABEL: reads a message on stdin and prints its alerts under LABEL.
-# Vale exits 1 on an error-level alert and 2 when it fails to run.
+# Vale exits 1 only on an error-level alert, so warnings and suggestions
+# exit 0. A second run at warning level sets STATUS=1. Vale exits 2 when it fails to run.
 lint() {
-  local label="$1" out rc=0
-  out="$(vale --config="$CONFIG" --path=COMMIT_EDITMSG --output=line 2>&1)" || rc=$?
+  local label="$1" msg out strict rc=0
+  msg="$(cat)"
+  out="$(vale --config="$CONFIG" --path=COMMIT_EDITMSG --output=line <<< "$msg" 2>&1)" || rc=$?
   [ "$rc" -le 1 ] || die "vale failed on $label: $out"
-  [ "$rc" -eq 0 ] || STATUS=1
+  strict="$(vale --config="$CONFIG" --path=COMMIT_EDITMSG --output=line --minAlertLevel=warning <<< "$msg" 2>&1)" || true
+  [ -z "$strict" ] || STATUS=1
   CHECKED=$((CHECKED + 1))
   [ -n "$out" ] || return 0
   FLAGGED=$((FLAGGED + 1))
