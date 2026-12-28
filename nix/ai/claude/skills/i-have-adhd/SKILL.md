@@ -2,7 +2,7 @@
 name: i-have-adhd
 description: 'Shape output for a reader with ADHD: lead with the next action, number multi-step work, restate state across turns, suppress tangents, give specific time estimates, make wins visible. Invoke with /i-have-adhd; stays on until "stop adhd mode".'
 license: MIT
-x-source: https://github.com/ayghri/i-have-adhd (commit 658a9d0ff51e087300d864d8fa3569426337f997), adapted; see LICENSE
+x-source: https://github.com/ayghri/i-have-adhd (commit 658a9d0ff51e087300d864d8fa3569426337f997), adapted with three edits (beads and no TodoWrite instead of the task tool; removed the "want me to" clause; removed disable-model-invocation for always-on); see LICENSE
 metadata:
   tags: "ADHD, Output Style, Productivity, Formatting"
   category: "productivity"

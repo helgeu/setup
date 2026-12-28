@@ -66,6 +66,7 @@ in
   # command, and the always-on system-prompt hook). Loaded from the directory's
   # index.js. The flag file below turns the always-on hook on.
   home.file.".config/opencode/plugins/i-have-adhd".source = iHaveAdhd;
+  # Always-on flag for i-have-adhd. To turn always-on off, remove this entry and run switch.sh.
   home.file.".config/opencode/.i-have-adhd-always".text = "";
 
   # Headless PR-review agent (scoped permissions). Used by the `pr-review`
