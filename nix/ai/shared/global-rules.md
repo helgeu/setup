@@ -326,3 +326,10 @@ Scenario: [Scenario name]
 - Reference: `#<id>` in commit message
 - Close on merge: `Fixes #<id>`
 - Never close work items manually via API
+
+## Reply style (i-have-adhd, always on)
+
+- Apply the i-have-adhd reply style in every reply, for every agent. Details: `~/.claude/skills/i-have-adhd/SKILL.md`.
+- Lead with an action. Use numbered steps for multi-step work. Restate the current state each turn.
+- End with one next action. Write no preamble and no recap.
+- The other global rules in this file take precedence over the skill.

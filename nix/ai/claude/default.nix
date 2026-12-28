@@ -76,6 +76,8 @@ in
     ".claude/skills/kickoff/SKILL.md".source = ./skills/kickoff/SKILL.md;
     ".claude/skills/standup/SKILL.md".source = ./skills/standup/SKILL.md;
     ".claude/skills/error-reduction/SKILL.md".source = ./skills/error-reduction/SKILL.md;
+    ".claude/skills/i-have-adhd/SKILL.md".source = ./skills/i-have-adhd/SKILL.md;
+    ".claude/skills/i-have-adhd/LICENSE".source = ./skills/i-have-adhd/LICENSE;
     ".claude/agents/pr-review.md".source = ./agents/pr-review.md;
     ".claude/agents/azure-app-triage.md".source = ./agents/azure-app-triage.md;
     ".claude/ado/Ado.Common.ps1".source = ./ado/Ado.Common.ps1;
