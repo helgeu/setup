@@ -1,4 +1,9 @@
-{ pkgs, lib, config, ... }:
+{
+  pkgs,
+  lib,
+  config,
+  ...
+}:
 let
   lspServers = import ../../lsp-servers.nix { inherit pkgs; };
   home = config.home.homeDirectory;
@@ -14,8 +19,18 @@ let
       process = "Devkunt Agile";
       processBase = "Agile";
       azureConfigDir = "${home}/git/urholm/.az";
-      repositories = [ "devkunt-backend" "devkunt-frontend" "Devkunt.wiki" ];
-      workItemTypes = [ "Epic" "Feature" "User Story" "Task" "Bug" ];
+      repositories = [
+        "devkunt-backend"
+        "devkunt-frontend"
+        "Devkunt.wiki"
+      ];
+      workItemTypes = [
+        "Epic"
+        "Feature"
+        "User Story"
+        "Task"
+        "Bug"
+      ];
       notes = "Agility event platform; backend/frontend consolidating to a monorepo.";
     }
     {
@@ -26,17 +41,25 @@ let
       processBase = "Agile";
       azureConfigDir = "${home}/git/imdidev/.az";
       repositories = [ "bosetting-backend" ];
-      workItemTypes = [ "Epic" "Feature" "User Story" "Task" "Bug" ];
+      workItemTypes = [
+        "Epic"
+        "Feature"
+        "User Story"
+        "Task"
+        "Bug"
+      ];
       notes = "IMDi Bosetting (Saksbehandling). Pipeline 517 = Saksbehandling Backend Build&Release.";
     }
     # Add more orgs/projects here.
   ];
 
-  adoConfigFiles = builtins.listToAttrs (map
-    (c: lib.nameValuePair ".claude/ado/configs/${c.org}-${c.project}.json"
-      { text = builtins.toJSON c; })
-    adoConfigs);
-in {
+  adoConfigFiles = builtins.listToAttrs (
+    map (
+      c: lib.nameValuePair ".claude/ado/configs/${c.org}-${c.project}.json" { text = builtins.toJSON c; }
+    ) adoConfigs
+  );
+in
+{
   programs.rtk.claudeCode = {
     enable = true;
     baseSettings = ./settings.json;
@@ -61,5 +84,6 @@ in {
     ".claude/ado/Import-AdoBacklog.ps1".source = ./ado/Import-AdoBacklog.ps1;
     ".claude/ado/Set-AdoBacklogOrder.ps1".source = ./ado/Set-AdoBacklogOrder.ps1;
     ".claude/ado/Export-AdoBacklog.ps1".source = ./ado/Export-AdoBacklog.ps1;
-  } // adoConfigFiles;
+  }
+  // adoConfigFiles;
 }
