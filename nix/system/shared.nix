@@ -105,7 +105,6 @@ in
       "mas"
     ];
     casks = [
-      "alt-tab" # Official Developer-ID build; nixpkgs build is ad-hoc signed and loops TCC Screen Recording prompts
       # Sparkle self-updater is disabled (see CustomUserPreferences above), so
       # greedy is required for the switch to upgrade it.
       {
