@@ -1,7 +1,10 @@
 {
   enableFormat = true;
   enableDAP = true;
-  python.enable = true;
+  python = {
+    enable = true;
+    dap.enable = false;
+  };
   lua.enable = true;
   nix.enable = true;
   markdown.enable = true;
@@ -13,11 +16,11 @@
     enable = true;
     format = {
       enable = true;
-      type = ["fantomas"];
+      type = [ "fantomas" ];
     };
     lsp = {
       enable = true;
-      servers = ["fsautocomplete"];
+      servers = [ "fsautocomplete" ];
     };
     treesitter = {
       enable = true;
@@ -28,7 +31,7 @@
     lsp = {
       enable = true;
       # Same pkgs.roslyn-ls binary as Claude (see lsp-servers.nix).
-      servers = ["roslyn-ls"];
+      servers = [ "roslyn-ls" ];
     };
     treesitter = {
       enable = true;
