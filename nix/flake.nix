@@ -72,7 +72,6 @@
         inputs.beads.overlays.default
         (import ./overlays/beads-go-toolchain.nix)
         (import ./overlays/bicep-protoc.nix)
-        (import ./overlays/rider.nix)
       ];
 
       # Shared home-manager config for all platforms
