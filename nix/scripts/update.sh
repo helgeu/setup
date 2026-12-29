@@ -15,7 +15,18 @@ nix flake metadata 2>/dev/null | grep -E "^\s+└|^\s+├" | head -10
 
 echo ""
 echo "Updating flake inputs..."
-nix flake update --commit-lock-file
+nix flake update
+# Commit the lock with a message that passes vale-commit; nix's own
+# --commit-lock-file message ("flake.lock: Update") does not.
+if ! git diff --quiet -- flake.lock; then
+    git commit -q \
+        -m "chore(nix): update flake inputs to $(date +%Y-%m-%d)" \
+        -m "Stale pins miss upstream security and bug fixes, so the inputs move to their latest revisions." \
+        -- flake.lock
+    vale-commit HEAD
+else
+    echo "flake.lock unchanged - nothing to commit."
+fi
 
 echo ""
 echo "Validating configuration..."
