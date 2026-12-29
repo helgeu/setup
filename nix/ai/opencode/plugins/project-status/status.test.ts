@@ -1,7 +1,7 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
-import { buildSections, header, parseBeads, parseJson, parsePrs, isBusy, runningAgents, truncate } from "./runtime/status.ts"
+import { buildSections, header, parseBeads, parseJson, parsePrs, epicLines, parseEpics, progressBar, isBusy, runningAgents, truncate } from "./runtime/status.ts"
 
 const fixture = (name: string) => parseJson(readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8"))
 
@@ -47,4 +47,22 @@ test("buildSections hides empty sections and truncates", () => {
 test("isBusy accepts known busy shapes only", () => {
   for (const s of ["running", "busy", { type: "busy" }, { type: "running" }, { type: "retry" }]) assert.ok(isBusy(s))
   for (const s of ["idle", { type: "idle" }, undefined, null, 3]) assert.ok(!isBusy(s))
+})
+
+test("progressBar fills cells with eighths", () => {
+  assert.equal(progressBar(0.5, 4), "██░░")
+  assert.equal(progressBar(11.5 / 19, 19), "███████████▌░░░░░░░")
+})
+
+test("epicLines shows progress and wraps today when narrow", () => {
+  assert.deepEqual(epicLines({ id: "x", closed: 63, total: 112 }, 31, 34), [
+    "██████▉░░░░░  63/112 closed (56%)".replace("██████▉░░░░░", progressBar(63 / 112, 13)),
+    "today: 31 merged",
+  ])
+  assert.equal(epicLines({ id: "x", closed: 1, total: 2 }, undefined, 34).length, 1)
+  assert.equal(epicLines({ id: "x", closed: 1, total: 2 }, 3, 80).length, 1)
+})
+
+test("parseEpics keeps priority below 4", () => {
+  assert.deepEqual(parseEpics([{ id: "a", priority: 2 }, { id: "b", priority: 4 }, { id: "c" }]), ["a"])
 })

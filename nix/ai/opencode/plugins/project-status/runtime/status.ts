@@ -99,3 +99,31 @@ export function header(now: Date): string {
   const pad = (n: number) => String(n).padStart(2, "0")
   return `Status · ${pad(now.getHours())}:${pad(now.getMinutes())}`
 }
+
+export type Epic = { id: string; closed: number; total: number }
+
+export function parseEpics(json: unknown): string[] {
+  return asArray(json)
+    .filter((i) => typeof i.id === "string" && typeof i.priority === "number" && i.priority < 4)
+    .map((i) => i.id as string)
+}
+
+const EIGHTHS = ["", "▏", "▎", "▍", "▌", "▋", "▊", "▉"]
+
+export function progressBar(fraction: number, cells: number): string {
+  const eighths = Math.round(Math.min(1, Math.max(0, fraction)) * cells * 8)
+  const full = Math.floor(eighths / 8)
+  const part = EIGHTHS[eighths % 8]
+  return "█".repeat(full) + part + "░".repeat(cells - full - part.length)
+}
+
+export function epicLines(epic: Epic, merged: number | undefined, width: number): string[] {
+  const percent = epic.total === 0 ? 0 : Math.round((epic.closed / epic.total) * 100)
+  const text = `${epic.closed}/${epic.total} closed (${percent}%)`
+  const cells = Math.min(19, Math.max(8, width - 2 - text.length))
+  const first = `${progressBar(epic.total === 0 ? 0 : epic.closed / epic.total, cells)}  ${text}`
+  if (merged === undefined) return [first]
+  const today = `today: ${merged} merged`
+  const joined = `${first}   ${today}`
+  return joined.length <= width ? [joined] : [first, today]
+}
