@@ -7,7 +7,7 @@
     settings = {
       vim = {
         # Extra plugins (see nvf/extraplugins/)
-        extraPlugins = import ./nvf/extraplugins {inherit pkgs;};
+        extraPlugins = import ./nvf/extraplugins { inherit pkgs; };
 
         # snacks-nvim settings are in nvf/snacks-nvim.nix
         utility = {
@@ -36,8 +36,11 @@
         '';
         theme = {
           enable = true;
-          name = "tokyonight";
-          style = "storm";
+          default = "tokyonight";
+          themes.tokyonight = {
+            enable = true;
+            setupOpts.style = "storm";
+          };
         };
 
         #      guiFont = "FiraCode Nerd Font Mono:h14";
