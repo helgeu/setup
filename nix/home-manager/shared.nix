@@ -54,6 +54,7 @@ in
 
       # Dev tools
       (python3.withPackages (ps: [ ps.xlsxwriter ])) # ado-prs-export/chart
+      uv # Python package/tool runner (uvx) for Python-based MCP servers and scripts
       pandoc
       texliveSmall # Needed for pandoc PDF output (xcolor + recommended LaTeX pkgs)
       powershell

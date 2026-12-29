@@ -100,6 +100,9 @@ in
     onActivation.upgrade = true;
     onActivation.autoUpdate = false; # switch never runs `brew update`; update.sh does that
     global.autoUpdate = false; # no implicit 5-min brew auto-update on manual commands
+    # Remove brews/casks that are not declared here. "uninstall" keeps app
+    # settings; "zap" would also trash them.
+    onActivation.cleanup = "uninstall";
 
     brews = [
       "mas"
