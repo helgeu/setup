@@ -59,7 +59,7 @@ async function epicProgress(dir: string, onError: (message: string) => void): Pr
   return Promise.all(
     ids.map(async (id) => {
       const [closed, open, active] = await Promise.all([count(id, "closed"), count(id, "open"), count(id, "in_progress")])
-      return { id, closed, total: closed + open + active }
+      return { id, started: active, closed, total: closed + open + active }
     }),
   )
 }
@@ -143,7 +143,7 @@ function Status(props: { sessionID: string }) {
   return (
     <box flexDirection="column">
       <text fg={context.theme.text.base}>{title()}</text>
-      <For each={data().epics.flatMap((e) => epicLines(e, data().merged, WIDTH))}>{(line) => <text>{line}</text>}</For>
+      <For each={epicLines(data().epics, data().merged, WIDTH)}>{(line) => <text>{line}</text>}</For>
       <For each={shown()}>
         {(section) => (
           <box flexDirection="column">

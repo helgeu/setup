@@ -2,7 +2,8 @@
 
 OpenCode V2 TUI plugin. Shows a compact project status in the sidebar (slot `sidebar.content`).
 
-Header: `Status · HH:MM`. Each section is hidden when empty:
+Header: `Status · HH:MM`. Below it, one bar per open epic (priority below 4) with
+`started/done/total`, then `today: N merged` once. Each section is hidden when empty:
 
 1. Agents running: busy child sessions of the current session.
 2. Waiting on you: `bd list --label owner --status open --json`.

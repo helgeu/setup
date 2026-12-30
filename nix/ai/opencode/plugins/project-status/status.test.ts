@@ -1,7 +1,7 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
-import { buildSections, header, parseBeads, parseJson, parsePrs, epicLines, parseEpics, progressBar, isBusy, runningAgents, truncate } from "./runtime/status.ts"
+import { buildSections, header, parseBeads, parseJson, parsePrs, epicLine, epicLines, EPIC_LEGEND, parseEpics, progressBar, isBusy, runningAgents, truncate } from "./runtime/status.ts"
 
 const fixture = (name: string) => parseJson(readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8"))
 
@@ -54,13 +54,22 @@ test("progressBar fills cells with eighths", () => {
   assert.equal(progressBar(11.5 / 19, 19), "███████████▌░░░░░░░")
 })
 
-test("epicLines shows progress and wraps today when narrow", () => {
-  assert.deepEqual(epicLines({ id: "x", closed: 63, total: 112 }, 31, 34), [
-    "██████▉░░░░░  63/112 closed (56%)".replace("██████▉░░░░░", progressBar(63 / 112, 13)),
-    "today: 31 merged",
-  ])
-  assert.equal(epicLines({ id: "x", closed: 1, total: 2 }, undefined, 34).length, 1)
-  assert.equal(epicLines({ id: "x", closed: 1, total: 2 }, 3, 80).length, 1)
+test("epicLine shows started/done/total", () => {
+  const line = epicLine({ id: "x", started: 4, closed: 63, total: 112 }, 34)
+  assert.equal(line, `${progressBar(63 / 112, 18)}  4/63/112 (56%)`)
+  assert.ok(line.length <= 34)
+})
+
+test("epicLines shows the legend and merged count once", () => {
+  const epics = [
+    { id: "a", started: 1, closed: 2, total: 12 },
+    { id: "b", started: 0, closed: 0, total: 10 },
+  ]
+  const lines = epicLines(epics, 17, 34)
+  assert.deepEqual(lines, [EPIC_LEGEND, epicLine(epics[0], 34), epicLine(epics[1], 34), "today: 17 merged"])
+  assert.equal(lines.filter((l) => l.includes("merged")).length, 1)
+  assert.deepEqual(epicLines([], undefined, 34), [])
+  assert.deepEqual(epicLines([], 3, 34), ["today: 3 merged"])
 })
 
 test("parseEpics keeps priority below 4", () => {

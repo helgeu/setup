@@ -100,7 +100,7 @@ export function header(now: Date): string {
   return `Status · ${pad(now.getHours())}:${pad(now.getMinutes())}`
 }
 
-export type Epic = { id: string; closed: number; total: number }
+export type Epic = { id: string; started: number; closed: number; total: number }
 
 export function parseEpics(json: unknown): string[] {
   return asArray(json)
@@ -117,13 +117,16 @@ export function progressBar(fraction: number, cells: number): string {
   return "█".repeat(full) + part + "░".repeat(cells - full - part.length)
 }
 
-export function epicLines(epic: Epic, merged: number | undefined, width: number): string[] {
+export const EPIC_LEGEND = "Epics · started/done/total"
+
+export function epicLine(epic: Epic, width: number): string {
   const percent = epic.total === 0 ? 0 : Math.round((epic.closed / epic.total) * 100)
-  const text = `${epic.closed}/${epic.total} closed (${percent}%)`
+  const text = `${epic.started}/${epic.closed}/${epic.total} (${percent}%)`
   const cells = Math.min(19, Math.max(8, width - 2 - text.length))
-  const first = `${progressBar(epic.total === 0 ? 0 : epic.closed / epic.total, cells)}  ${text}`
-  if (merged === undefined) return [first]
-  const today = `today: ${merged} merged`
-  const joined = `${first}   ${today}`
-  return joined.length <= width ? [joined] : [first, today]
+  return `${progressBar(epic.total === 0 ? 0 : epic.closed / epic.total, cells)}  ${text}`
+}
+
+export function epicLines(epics: Epic[], merged: number | undefined, width: number): string[] {
+  const lines = epics.length > 0 ? [EPIC_LEGEND, ...epics.map((e) => epicLine(e, width))] : []
+  return merged === undefined ? lines : [...lines, `today: ${merged} merged`]
 }
