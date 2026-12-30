@@ -15,7 +15,13 @@
   homebrew = {
     # Firefox via cask (stable /Applications path keeps profiles intact; the Nix
     # build's changing store path broke the profile on every rebuild).
-    casks = [ "firefox" ];
+    taps = [
+      "helgeu/tap" # Own casks: github.com/helgeu/homebrew-tap
+    ];
+    casks = [
+      "firefox"
+      "helgeu/tap/minimalttab" # Own Option+Tab switcher (dogfood), replaces AltTab
+    ];
 
     masApps = {
       Slack = 803453959;
