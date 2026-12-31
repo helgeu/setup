@@ -20,6 +20,7 @@
       "rancher"
       "bruno"
       "ollama-app"
+      "keymapp" # ZSA keyboard firmware flasher; also in the Dock (dock/NO-GLV6Y9N492.nix)
     ];
   };
 }
