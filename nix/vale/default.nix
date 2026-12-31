@@ -45,6 +45,8 @@ let
     cp -r ${./styles/Formatting} $out/styles/Formatting
     cp -r ${./styles/NB} $out/styles/NB
     cp -r ${./styles/WhatWhy} $out/styles/WhatWhy
+    mkdir -p $out/styles/config/vocabularies
+    cp -r ${./vocabularies/NB} $out/styles/config/vocabularies/NB
     tar -xzf ${dictionaryNb} -C "$TMPDIR"
     cp "$TMPDIR/package/index.aff" $out/styles/config/dictionaries/nb_NO.aff
     # Vale cannot parse entries with an empty flag list ("og/"), and then
