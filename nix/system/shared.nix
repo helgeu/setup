@@ -116,9 +116,16 @@ in
       }
       "ghostty"
     ];
+    # Cleanup also uninstalls App Store apps that are not listed here, so list
+    # every App Store app to keep, including the free Apple apps.
     masApps = {
       "Amazon Kindle" = 302584613;
       Xcode = 497799835;
+      Keynote = 361285480;
+      Numbers = 361304891;
+      Pages = 361309726;
+      iMovie = 408981434;
+      GarageBand = 682658836;
     };
   };
 }

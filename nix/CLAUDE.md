@@ -17,6 +17,7 @@ Single source of truth for LSP server configs — shared by nvf and Claude Code.
 - **Brave Browser**: Installed via Homebrew (not Nix) for iCloud Passwords compatibility
 - **Ghostty**: Installed via Homebrew (not Nix) - nixpkgs only supports Linux
 - **MinimAltTab**: Own app, personal Mac only (`Helges-MacBook-Pro`). Installed via cask `helgeu/tap/minimalttab` from the tap `github.com/helgeu/homebrew-tap`. A manual copy in `/Applications` (for example a local Xcode build) blocks the cask install: move it to the Trash first.
+- **Homebrew cleanup**: `homebrew.onActivation.cleanup = "uninstall"` removes every brew, cask and **App Store app** that the config does not list (`mas uninstall` moves the app to the Trash). List every App Store app to keep in `masApps`, including free Apple apps (Keynote, Numbers, Pages, iMovie, GarageBand). Before you add a new cleanup scope, run `brew bundle cleanup --file=<Brewfile>` without `--force` to see what it removes.
 - **Azure CLI extensions**: Declare them in `azure-cli.withExtensions [ azure-cli-extensions.<name> ]` in `home-manager/shared.nix`. The nix `az` cannot install extensions at runtime: the extension dir is in the read-only store and its python has no pip. A missing extension fails with `Pip failed with status code 1`. Do not use `az extension add` or dynamic install.
 - **macOS-only packages**: `xcodegen`, `iterm2`, `ghostty`
 - **Config paths**: macOS uses `Library/Application Support/`, Linux uses `.config/`
